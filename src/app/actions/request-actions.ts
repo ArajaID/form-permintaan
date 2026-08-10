@@ -226,22 +226,22 @@ export async function handoverRequest(requestId: number, note?: string) {
     })
     .where(eq(requests.id, requestId));
 
-  // Record stock movement (keluar) and deduct stock
+  // Record stock movement (masuk to production) and add stock
   for (const ri of request.requestItems) {
     await db.insert(stockMovements)
       .values({
         itemId: ri.itemId,
-        type: "keluar",
+        type: "masuk",
         quantity: ri.quantity,
         requestId: requestId,
-        note: `Penyerahan barang produksi #${requestId}${note ? ` (${note})` : ""}`,
+        note: `Penyerahan barang produksi #${requestId} (Masuk Gudang Produksi)${note ? ` (${note})` : ""}`,
         createdBy: session.user.id,
         createdAt: now,
       });
 
     await db.update(items)
       .set({
-        stock: sql`${items.stock} - ${ri.quantity}`,
+        stock: sql`${items.stock} + ${ri.quantity}`,
       })
       .where(eq(items.id, ri.itemId));
   }
@@ -267,6 +267,7 @@ export async function handoverRequest(requestId: number, note?: string) {
   revalidatePath("/riwayat-permintaan");
   revalidatePath(`/riwayat-permintaan/${requestId}`);
   revalidatePath("/stok");
+  revalidatePath("/stok-masuk");
   revalidatePath("/kartu-stok");
   revalidatePath("/notifikasi");
 

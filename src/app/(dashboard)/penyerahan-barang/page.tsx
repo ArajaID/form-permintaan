@@ -412,10 +412,10 @@ export default function PenyerahanBarangPage() {
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 space-y-1">
               <p className="font-bold flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                Pengesahan Tanda Tangan Digital GA / Purchasing
+                Pengesahan Tanda Tangan Digital & Stok Masuk Produksi
               </p>
               <p>
-                Dengan mengonfirmasi penyerahan ini, stempel TTD digital resmi atas nama akun Anda akan dibubuhkan secara otomatis pada dokumen fisik dan halaman verifikasi QR.
+                Dengan mengonfirmasi penyerahan ini, barang akan dicatat otomatis sebagai <strong>Stok Masuk (+)</strong> ke Gudang Produksi dan stempel TTD digital resmi akan dibubuhkan pada dokumen.
               </p>
             </div>
 

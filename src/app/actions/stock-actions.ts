@@ -72,6 +72,11 @@ export async function addStockOut(
 ) {
   const session = await getSession();
 
+  const allowedRoles = ["supervisor", "plant_manager"];
+  if (!session.user.role || !allowedRoles.includes(session.user.role)) {
+    throw new Error("Hanya Supervisor atau Plant Manager yang dapat mencatat stok keluar");
+  }
+
   // Check stock availability
   const itemRes = await db.select().from(items).where(eq(items.id, itemId));
   const item = itemRes[0];
