@@ -107,6 +107,7 @@ export const requestItems = mysqlTable("request_items", {
     .notNull()
     .references(() => items.id, { onDelete: "cascade" }),
   quantity: int("quantity").notNull(),
+  realizedQuantity: int("realized_quantity"),
   note: text("note"),
 });
 

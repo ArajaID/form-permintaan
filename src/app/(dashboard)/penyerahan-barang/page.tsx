@@ -61,16 +61,27 @@ export default function PenyerahanBarangPage() {
   // Handover Dialog State
   const [selectedRequest, setSelectedRequest] = useState<RequestData | null>(null);
   const [handoverNote, setHandoverNote] = useState("");
+  const [handoverQuantities, setHandoverQuantities] = useState<{ [riId: number]: number }>({});
   const [dialogOpen, setDialogOpen] = useState(false);
 
   // Direct Print State
   const [printingRequest, setPrintingRequest] = useState<RequestData | null>(null);
 
+  useEffect(() => {
+    if (printingRequest) {
+      const timer = setTimeout(() => {
+        window.print();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [printingRequest]);
+
   const handleDirectPrint = (req: RequestData) => {
-    setPrintingRequest(req);
-    setTimeout(() => {
+    if (printingRequest?.id === req.id) {
       window.print();
-    }, 100);
+    } else {
+      setPrintingRequest(req);
+    }
   };
   useEffect(() => {
     loadData();
@@ -93,6 +104,11 @@ export default function PenyerahanBarangPage() {
   const openHandoverModal = (req: RequestData) => {
     setSelectedRequest(req);
     setHandoverNote("");
+    const initialQty: { [riId: number]: number } = {};
+    req.requestItems.forEach((ri: any) => {
+      initialQty[ri.id] = ri.realizedQuantity ?? ri.quantity;
+    });
+    setHandoverQuantities(initialQty);
     setDialogOpen(true);
   };
 
@@ -100,9 +116,14 @@ export default function PenyerahanBarangPage() {
     e.preventDefault();
     if (!selectedRequest) return;
 
+    const itemsQtyPayload = Object.entries(handoverQuantities).map(([id, qty]) => ({
+      requestItemId: Number(id),
+      quantity: Number(qty),
+    }));
+
     startTransition(async () => {
       try {
-        await handoverRequest(selectedRequest.id, handoverNote);
+        await handoverRequest(selectedRequest.id, itemsQtyPayload, handoverNote);
         toast.success(`Barang untuk Permintaan #${selectedRequest.id} berhasil diserahkan!`);
         setDialogOpen(false);
         setSelectedRequest(null);
@@ -248,7 +269,7 @@ export default function PenyerahanBarangPage() {
                           <TableHead className="w-12 text-center font-bold">No</TableHead>
                           <TableHead className="font-bold">Nama Barang</TableHead>
                           <TableHead className="text-center font-bold">Satuan</TableHead>
-                          <TableHead className="text-right font-bold">Kuantitas</TableHead>
+                          <TableHead className="text-right font-bold">Jumlah Diminta</TableHead>
                           <TableHead className="font-bold">Catatan</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -347,17 +368,30 @@ export default function PenyerahanBarangPage() {
                         <TableRow className="bg-slate-50 text-[11px]">
                           <TableHead className="w-12 text-center font-bold">No</TableHead>
                           <TableHead className="font-bold">Nama Barang</TableHead>
-                          <TableHead className="text-right font-bold">Jumlah Diserahkan</TableHead>
+                          <TableHead className="text-right font-bold">Jumlah Diminta</TableHead>
+                          <TableHead className="text-right font-bold">Jumlah Diserahkan (Realisasi)</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {req.requestItems.map((ri: any, idx: number) => (
-                          <TableRow key={ri.id} className="text-xs">
-                            <TableCell className="text-center font-mono font-bold text-slate-400">{idx + 1}</TableCell>
-                            <TableCell className="font-bold text-slate-900">{ri.item.name}</TableCell>
-                            <TableCell className="text-right font-extrabold text-emerald-700">{ri.quantity} {ri.item.unit}</TableCell>
-                          </TableRow>
-                        ))}
+                        {req.requestItems.map((ri: any, idx: number) => {
+                          const givenQty = ri.realizedQuantity ?? ri.quantity;
+                          const isDiff = givenQty !== ri.quantity;
+                          return (
+                            <TableRow key={ri.id} className="text-xs">
+                              <TableCell className="text-center font-mono font-bold text-slate-400">{idx + 1}</TableCell>
+                              <TableCell className="font-bold text-slate-900">{ri.item.name}</TableCell>
+                              <TableCell className="text-right font-semibold text-slate-600">{ri.quantity} {ri.item.unit}</TableCell>
+                              <TableCell className="text-right font-extrabold text-emerald-700">
+                                {givenQty} {ri.item.unit}
+                                {isDiff && (
+                                  <Badge variant="outline" className="ml-2 bg-amber-50 text-amber-800 border-amber-300 text-[10px] py-0 px-1.5">
+                                    Penyesuaian
+                                  </Badge>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>
@@ -384,16 +418,37 @@ export default function PenyerahanBarangPage() {
           </DialogHeader>
 
           <form onSubmit={handleHandoverSubmit} className="space-y-4 py-2">
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-2">
-              <span className="font-bold text-slate-600 uppercase">Rincian Barang yang Diserahkan:</span>
-              <ul className="divide-y divide-slate-200">
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <span className="font-bold text-slate-700 uppercase">Input Qty Realisasi Penyerahan:</span>
+                <span className="text-[11px] text-amber-700 font-medium">Ubah nilai jika jumlah yang diserahkan berbeda</span>
+              </div>
+              <div className="space-y-2">
                 {selectedRequest?.requestItems.map((ri: any) => (
-                  <li key={ri.id} className="py-1.5 flex justify-between">
-                    <span className="font-semibold text-slate-800">{ri.item.name}</span>
-                    <span className="font-bold text-emerald-700">{ri.quantity} {ri.item.unit}</span>
-                  </li>
+                  <div key={ri.id} className="p-3 bg-white rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-slate-900 text-sm">{ri.item.name}</p>
+                      <p className="text-xs text-slate-500">
+                        Diminta Leader: <strong className="text-slate-800 font-bold">{ri.quantity} {ri.item.unit}</strong>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 bg-emerald-50/60 p-1.5 rounded-lg border border-emerald-200/60">
+                      <label className="text-[11px] font-bold text-emerald-900 uppercase">Qty Diserahkan:</label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={handoverQuantities[ri.id] ?? ri.quantity}
+                        onChange={(e) => {
+                          const val = Math.max(0, parseInt(e.target.value) || 0);
+                          setHandoverQuantities((prev) => ({ ...prev, [ri.id]: val }));
+                        }}
+                        className="w-20 h-8 text-center font-extrabold text-sm border-slate-300 rounded-md bg-white text-emerald-700 shadow-xs focus:ring-emerald-500"
+                      />
+                      <span className="text-xs text-emerald-800 font-semibold">{ri.item.unit}</span>
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -402,7 +457,7 @@ export default function PenyerahanBarangPage() {
               </Label>
               <Textarea
                 id="handover-note"
-                placeholder="Contoh: Barang telah diserahkan penuh di area gudang produksi..."
+                placeholder="Contoh: Barang diserahkan sebagian karena keterbatasan persediaan..."
                 value={handoverNote}
                 onChange={(e) => setHandoverNote(e.target.value)}
                 className="rounded-xl border-slate-200 text-sm min-h-[80px]"
@@ -415,7 +470,7 @@ export default function PenyerahanBarangPage() {
                 Pengesahan Tanda Tangan Digital & Stok Masuk Produksi
               </p>
               <p>
-                Dengan mengonfirmasi penyerahan ini, barang akan dicatat otomatis sebagai <strong>Stok Masuk (+)</strong> ke Gudang Produksi dan stempel TTD digital resmi akan dibubuhkan pada dokumen.
+                Dengan mengonfirmasi penyerahan ini, kuantitas realisasi di atas akan dicatat otomatis sebagai <strong>Stok Masuk (+)</strong> ke Gudang Produksi.
               </p>
             </div>
 

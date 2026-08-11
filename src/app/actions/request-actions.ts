@@ -199,7 +199,11 @@ export async function approveRequest(requestId: number, reason?: string) {
   return { success: true };
 }
 
-export async function handoverRequest(requestId: number, note?: string) {
+export async function handoverRequest(
+  requestId: number,
+  itemQuantities?: { requestItemId: number; quantity: number }[],
+  note?: string
+) {
   const session = await getSession();
   const allowedRoles = ["ga", "purchasing", "plant_manager", "supervisor"];
   if (!session.user.role || !allowedRoles.includes(session.user.role)) {
@@ -216,6 +220,14 @@ export async function handoverRequest(requestId: number, note?: string) {
 
   const now = new Date();
 
+  // Create a map for quick access to realized quantities passed from frontend
+  const qtyMap = new Map<number, number>();
+  if (itemQuantities && Array.isArray(itemQuantities)) {
+    for (const item of itemQuantities) {
+      qtyMap.set(item.requestItemId, Math.max(0, Number(item.quantity) || 0));
+    }
+  }
+
   // Update status to diserahkan
   await db.update(requests)
     .set({
@@ -226,24 +238,35 @@ export async function handoverRequest(requestId: number, note?: string) {
     })
     .where(eq(requests.id, requestId));
 
-  // Record stock movement (masuk to production) and add stock
+  // Record stock movement (masuk to production) and add stock based on REALIZED quantity
   for (const ri of request.requestItems) {
-    await db.insert(stockMovements)
-      .values({
-        itemId: ri.itemId,
-        type: "masuk",
-        quantity: ri.quantity,
-        requestId: requestId,
-        note: `Penyerahan barang produksi #${requestId} (Masuk Gudang Produksi)${note ? ` (${note})` : ""}`,
-        createdBy: session.user.id,
-        createdAt: now,
-      });
+    const givenQty = qtyMap.has(ri.id) ? qtyMap.get(ri.id)! : ri.quantity;
 
-    await db.update(items)
+    // Save realized quantity in requestItems
+    await db.update(requestItems)
       .set({
-        stock: sql`${items.stock} + ${ri.quantity}`,
+        realizedQuantity: givenQty,
       })
-      .where(eq(items.id, ri.itemId));
+      .where(eq(requestItems.id, ri.id));
+
+    if (givenQty > 0) {
+      await db.insert(stockMovements)
+        .values({
+          itemId: ri.itemId,
+          type: "masuk",
+          quantity: givenQty,
+          requestId: requestId,
+          note: `Penyerahan barang produksi #${requestId} (Masuk Gudang Produksi)${note ? ` (${note})` : ""}`,
+          createdBy: session.user.id,
+          createdAt: now,
+        });
+
+      await db.update(items)
+        .set({
+          stock: sql`${items.stock} + ${givenQty}`,
+        })
+        .where(eq(items.id, ri.itemId));
+    }
   }
 
   // Notify requester

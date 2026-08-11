@@ -37,6 +37,20 @@ async function seed() {
     role: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing";
   }[] = [
     {
+      name: "Tim Leader",
+      nik: "800004",
+      email: "800004@unindo.co.id",
+      password: "800004",
+      role: "leader",
+    },
+    {
+      name: "Tim Supervisor",
+      nik: "800005",
+      email: "800005@unindo.co.id",
+      password: "800005",
+      role: "supervisor",
+    },
+    {
       name: "Abdul Rahman Jamil",
       nik: "800001",
       email: "800001@unindo.co.id",
@@ -87,8 +101,33 @@ async function seed() {
     }
   }
 
+  // 4. Seed initial sample items / products
+  const initialItems = [
+    { name: "Sarung Tangan Karet Latex", unit: "Box", stock: 100 },
+    { name: "Masker Medis 3-Ply", unit: "Box", stock: 150 },
+    { name: "Kacamata Safety Bening", unit: "Pcs", stock: 50 },
+    { name: "Sepatu Safety Boot", unit: "Pasang", stock: 30 },
+    { name: "Helm Safety Industri", unit: "Pcs", stock: 25 },
+    { name: "Lakban Bening 2 Inch", unit: "Roll", stock: 200 },
+    { name: "Majun Katun Clean", unit: "Kg", stock: 80 },
+    { name: "Spidol Permanent Hitam", unit: "Pcs", stock: 120 },
+  ];
+
+  for (const item of initialItems) {
+    await db.insert(schema.items).values({
+      name: item.name,
+      unit: item.unit,
+      stock: item.stock,
+      isActive: true,
+      createdAt: new Date(),
+    });
+    console.log(`📦 Item created: ${item.name} (${item.stock} ${item.unit})`);
+  }
+
   console.log("\n✅ Seeding complete!");
   console.log("\n📋 Account Credentials (NIK / Password):");
+  console.log("   Tim Leader    : 800004 / 800004");
+  console.log("   Tim Supervisor: 800005 / 800005");
   console.log("   Plant Manager : 800001 / 800001");
   console.log("   Tim GA        : 800002 / 800002");
   console.log("   Purchasing    : 800003 / 800003");

@@ -31,6 +31,7 @@ export interface PrintableRequestData {
   requestItems: Array<{
     id: number;
     quantity: number;
+    realizedQuantity?: number | null;
     note?: string | null;
     item: {
       name: string;
@@ -46,6 +47,10 @@ interface OfficialRequestPrintFormProps {
 export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormProps) {
   const totalQuantity = request.requestItems.reduce(
     (sum, item) => sum + item.quantity,
+    0
+  );
+  const totalRealizedQuantity = request.requestItems.reduce(
+    (sum, item) => sum + (item.realizedQuantity ?? item.quantity),
     0
   );
   const totalItemsCount = request.requestItems.length;
@@ -84,6 +89,8 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
   const tableHeaderBg = "#f1f5f9";
   const cellBorderStyle = "1px solid #000000";
   const tableBorderStyle = "1.5px solid #000000";
+
+  const isHandedOver = request.status === "diserahkan";
 
   return (
     <div
@@ -280,43 +287,56 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
       >
         <thead>
           <tr style={{ background: tableHeaderBg }}>
-            <th style={{ border: cellBorderStyle, padding: "5px", width: "6%", textAlign: "center", boxSizing: "border-box" }}>
+            <th style={{ border: cellBorderStyle, padding: "5px", width: "5%", textAlign: "center", boxSizing: "border-box" }}>
               NO
             </th>
-            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: "34%", textAlign: "left", boxSizing: "border-box" }}>
+            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: isHandedOver ? "28%" : "34%", textAlign: "left", boxSizing: "border-box" }}>
               NAMA BARANG PRODUKSI
             </th>
-            <th style={{ border: cellBorderStyle, padding: "5px", width: "12%", textAlign: "center", boxSizing: "border-box" }}>
+            <th style={{ border: cellBorderStyle, padding: "5px", width: "10%", textAlign: "center", boxSizing: "border-box" }}>
               SATUAN
             </th>
-            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: "18%", textAlign: "right", boxSizing: "border-box" }}>
+            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: isHandedOver ? "15%" : "18%", textAlign: "right", boxSizing: "border-box" }}>
               JUMLAH DIMINTA
             </th>
-            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: "30%", textAlign: "left", boxSizing: "border-box" }}>
+            {isHandedOver && (
+              <th style={{ border: cellBorderStyle, padding: "5px 8px", width: "17%", textAlign: "right", boxSizing: "border-box" }}>
+                REALISASI DISERAHKAN
+              </th>
+            )}
+            <th style={{ border: cellBorderStyle, padding: "5px 8px", width: isHandedOver ? "25%" : "30%", textAlign: "left", boxSizing: "border-box" }}>
               CATATAN / SPESIFIKASI KHUSUS
             </th>
           </tr>
         </thead>
         <tbody>
-          {request.requestItems.map((ri, idx) => (
-            <tr key={ri.id}>
-              <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
-                {idx + 1}
-              </td>
-              <td style={{ border: cellBorderStyle, padding: "5px 8px", fontWeight: "bold", boxSizing: "border-box", wordBreak: "break-word" }}>
-                {ri.item.name}
-              </td>
-              <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
-                {ri.item.unit}
-              </td>
-              <td style={{ border: cellBorderStyle, padding: "5px 8px", textAlign: "right", fontWeight: "bold", boxSizing: "border-box" }}>
-                {ri.quantity} {ri.item.unit}
-              </td>
-              <td style={{ border: cellBorderStyle, padding: "5px 8px", boxSizing: "border-box", wordBreak: "break-word" }}>
-                {ri.note || "-"}
-              </td>
-            </tr>
-          ))}
+          {request.requestItems.map((ri, idx) => {
+            const realizedQty = ri.realizedQuantity ?? ri.quantity;
+            return (
+              <tr key={ri.id}>
+                <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
+                  {idx + 1}
+                </td>
+                <td style={{ border: cellBorderStyle, padding: "5px 8px", fontWeight: "bold", boxSizing: "border-box", wordBreak: "break-word" }}>
+                  {ri.item.name}
+                </td>
+                <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
+                  {ri.item.unit}
+                </td>
+                <td style={{ border: cellBorderStyle, padding: "5px 8px", textAlign: "right", fontWeight: "bold", boxSizing: "border-box" }}>
+                  {ri.quantity} {ri.item.unit}
+                </td>
+                {isHandedOver && (
+                  <td style={{ border: cellBorderStyle, padding: "5px 8px", textAlign: "right", fontWeight: "bold", color: "#047857", boxSizing: "border-box" }}>
+                    {realizedQty} {ri.item.unit}
+                  </td>
+                )}
+                <td style={{ border: cellBorderStyle, padding: "5px 8px", boxSizing: "border-box", wordBreak: "break-word" }}>
+                  {ri.note || "-"}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot>
           <tr style={{ fontWeight: "bold", background: tableHeaderBg }}>
@@ -326,6 +346,11 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
             <td style={{ border: cellBorderStyle, padding: "5px 8px", textAlign: "right", boxSizing: "border-box" }}>
               {totalQuantity} Unit
             </td>
+            {isHandedOver && (
+              <td style={{ border: cellBorderStyle, padding: "5px 8px", textAlign: "right", color: "#047857", boxSizing: "border-box" }}>
+                {totalRealizedQuantity} Unit
+              </td>
+            )}
             <td style={{ border: cellBorderStyle, padding: "5px 8px", boxSizing: "border-box" }}>
               ({totalItemsCount} Jenis Barang)
             </td>

@@ -282,7 +282,7 @@ export default function RiwayatPermintaanPage() {
                               </Button>
                             </Link>
                             {(req.status === "disetujui" || req.status === "diserahkan") && (
-                              <Link href={`/riwayat-permintaan/${req.id}?print=true`}>
+                              <Link href={`/riwayat-permintaan/${req.id}?print=true`} target="_blank">
                                 <Button
                                   size="sm"
                                   className="h-8 px-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm cursor-pointer"

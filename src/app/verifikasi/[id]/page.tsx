@@ -282,9 +282,16 @@ export default async function VerifikasiDokumenPage({
                   <Boxes className="w-4 h-4 text-emerald-600" />
                   Rincian Barang Produksi Terdaftar
                 </h3>
-                <Badge variant="outline" className="text-xs font-semibold text-slate-700 bg-slate-50">
-                  Total: {totalQuantity} Unit
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-xs font-semibold text-slate-700 bg-slate-50">
+                    Diminta: {totalQuantity} Unit
+                  </Badge>
+                  {request.status === "diserahkan" && (
+                    <Badge className="text-xs font-bold text-emerald-900 bg-emerald-100 border border-emerald-300">
+                      Diserahkan: {request.requestItems.reduce((sum: number, ri: any) => sum + (ri.realizedQuantity ?? ri.quantity), 0)} Unit
+                    </Badge>
+                  )}
+                </div>
               </div>
 
               <div className="border border-slate-200 rounded-xl overflow-hidden">
@@ -295,17 +302,28 @@ export default async function VerifikasiDokumenPage({
                       <TableHead className="text-xs font-bold">Nama Barang</TableHead>
                       <TableHead className="text-xs font-bold text-center">Satuan</TableHead>
                       <TableHead className="text-xs font-bold text-right">Jumlah Diminta</TableHead>
+                      {request.status === "diserahkan" && (
+                        <TableHead className="text-xs font-bold text-right text-emerald-800">Realisasi Diserahkan</TableHead>
+                      )}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {request.requestItems.map((ri: any, idx: number) => (
-                      <TableRow key={ri.id}>
-                        <TableCell className="text-center font-mono text-xs text-slate-500 font-bold">{idx + 1}</TableCell>
-                        <TableCell className="font-bold text-slate-900 text-sm">{ri.item.name}</TableCell>
-                        <TableCell className="text-center text-xs font-medium text-slate-600">{ri.item.unit}</TableCell>
-                        <TableCell className="text-right font-bold text-emerald-700 text-sm">{ri.quantity} {ri.item.unit}</TableCell>
-                      </TableRow>
-                    ))}
+                    {request.requestItems.map((ri: any, idx: number) => {
+                      const givenQty = ri.realizedQuantity ?? ri.quantity;
+                      return (
+                        <TableRow key={ri.id}>
+                          <TableCell className="text-center font-mono text-xs text-slate-500 font-bold">{idx + 1}</TableCell>
+                          <TableCell className="font-bold text-slate-900 text-sm">{ri.item.name}</TableCell>
+                          <TableCell className="text-center text-xs font-medium text-slate-600">{ri.item.unit}</TableCell>
+                          <TableCell className="text-right font-bold text-slate-700 text-sm">{ri.quantity} {ri.item.unit}</TableCell>
+                          {request.status === "diserahkan" && (
+                            <TableCell className="text-right font-extrabold text-emerald-700 text-sm">
+                              {givenQty} {ri.item.unit}
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>

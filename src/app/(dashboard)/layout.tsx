@@ -25,6 +25,7 @@ export default async function DashboardLayout({
   if (role === "ga" || role === "purchasing") {
     const isAllowed =
       pathname.startsWith("/penyerahan-barang") ||
+      pathname.startsWith("/riwayat-permintaan") ||
       pathname.startsWith("/profil") ||
       pathname.startsWith("/notifikasi");
 

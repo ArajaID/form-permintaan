@@ -29,6 +29,7 @@ import {
   Tag,
   Boxes,
   PackageCheck,
+  Printer,
 } from "lucide-react";
 import Link from "next/link";
 import { PrintButton } from "./print-button";
@@ -345,52 +346,73 @@ export default async function DetailPermintaanPage({
                   <TableHead className="text-right font-semibold text-slate-500 text-[11px] uppercase tracking-wider py-3.5">
                     Jumlah Diminta
                   </TableHead>
+                  {request.status === "diserahkan" && (
+                    <TableHead className="text-right font-semibold text-emerald-700 text-[11px] uppercase tracking-wider py-3.5">
+                      Jumlah Diserahkan (Realisasi)
+                    </TableHead>
+                  )}
                   <TableHead className="font-semibold text-slate-500 text-[11px] uppercase tracking-wider py-3.5">
                     Catatan / Keperluan Khusus
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-slate-100">
-                {request.requestItems.map((ri: any, index: number) => (
-                  <TableRow
-                    key={ri.id}
-                    className="hover:bg-slate-50/60 transition-all duration-150"
-                  >
-                    <TableCell className="text-center font-mono text-xs font-semibold text-slate-400">
-                      {index + 1}
-                    </TableCell>
-                    <TableCell className="py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0 border border-slate-200/60">
-                          <Package className="w-4 h-4 text-blue-600" />
+                {request.requestItems.map((ri: any, index: number) => {
+                  const givenQty = ri.realizedQuantity ?? ri.quantity;
+                  const isDiff = givenQty !== ri.quantity;
+                  return (
+                    <TableRow
+                      key={ri.id}
+                      className="hover:bg-slate-50/60 transition-all duration-150"
+                    >
+                      <TableCell className="text-center font-mono text-xs font-semibold text-slate-400">
+                        {index + 1}
+                      </TableCell>
+                      <TableCell className="py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0 border border-slate-200/60">
+                            <Package className="w-4 h-4 text-blue-600" />
+                          </div>
+                          <span className="font-semibold text-sm text-slate-900">
+                            {ri.item.name}
+                          </span>
                         </div>
-                        <span className="font-semibold text-sm text-slate-900">
-                          {ri.item.name}
+                      </TableCell>
+                      <TableCell className="py-3.5">
+                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200/60">
+                          <Tag className="w-3 h-3 text-slate-400" />
+                          {ri.item.unit}
                         </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-3.5">
-                      <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200/60">
-                        <Tag className="w-3 h-3 text-slate-400" />
-                        {ri.item.unit}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right py-3.5">
-                      <span className="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-sm border border-blue-200/70 shadow-xs">
-                        {ri.quantity} {ri.item.unit}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 py-3.5">
-                      {ri.note ? (
-                        <span className="text-slate-700 bg-slate-50 border border-slate-200/60 px-2.5 py-1 rounded-md text-xs font-medium inline-block">
-                          {ri.note}
+                      </TableCell>
+                      <TableCell className="text-right py-3.5">
+                        <span className="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-sm border border-blue-200/70 shadow-xs">
+                          {ri.quantity} {ri.item.unit}
                         </span>
-                      ) : (
-                        <span className="text-slate-300 italic text-xs">-</span>
+                      </TableCell>
+                      {request.status === "diserahkan" && (
+                        <TableCell className="text-right py-3.5">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-sm border border-emerald-200/70 shadow-xs">
+                            {givenQty} {ri.item.unit}
+                            {isDiff && (
+                              <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 text-[10px] py-0 px-1 font-bold">
+                                Penyesuaian
+                              </Badge>
+                            )}
+                          </span>
+                        </TableCell>
                       )}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      <TableCell className="text-sm text-slate-600 py-3.5">
+                        {ri.note ? (
+                          <span className="text-slate-700 bg-slate-50 border border-slate-200/60 px-2.5 py-1 rounded-md text-xs font-medium inline-block">
+                            {ri.note}
+                          </span>
+                        ) : (
+                          <span className="text-slate-300 italic text-xs">-</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
@@ -398,17 +420,41 @@ export default async function DetailPermintaanPage({
           {/* Table Summary Footer */}
           <div className="bg-slate-50/80 px-6 py-3.5 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500 font-medium">
             <span>Menampilkan {totalItemsCount} item barang yang diajukan</span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <span>
-                Total Keseluruhan Kuantitas:{" "}
+                Total Diminta:{" "}
                 <strong className="text-slate-900 font-bold text-sm ml-1">
                   {totalQuantity} Unit
                 </strong>
               </span>
+              {request.status === "diserahkan" && (
+                <span className="text-emerald-700">
+                  Total Realisasi Diserahkan:{" "}
+                  <strong className="text-emerald-900 font-bold text-sm ml-1">
+                    {request.requestItems.reduce((sum: number, ri: any) => sum + (ri.realizedQuantity ?? ri.quantity), 0)} Unit
+                  </strong>
+                </span>
+              )}
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* On-Screen Document Preview Card */}
+      {(request.status === "disetujui" || request.status === "diserahkan") && (
+        <Card className="no-print border border-slate-200 shadow-md rounded-2xl overflow-hidden bg-slate-100 p-4 md:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <Printer className="w-4 h-4 text-emerald-600" />
+              Pratinjau Dokumen Cetak Resmi A4
+            </h3>
+            <span className="text-xs text-slate-500 font-medium">Form Siap Dicetak / Disimpan ke PDF</span>
+          </div>
+          <div className="bg-white p-6 md:p-8 rounded-xl border border-slate-300 shadow-sm max-w-4xl mx-auto overflow-x-auto">
+            <OfficialRequestPrintForm request={request} />
+          </div>
+        </Card>
+      )}
 
       {/* Ultra-Professional Formal A4 Document Layout for Print */}
       <div className="print-only">
