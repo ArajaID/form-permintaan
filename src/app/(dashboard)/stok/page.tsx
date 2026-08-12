@@ -79,6 +79,7 @@ export default function StokPage() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newUnit, setNewUnit] = useState("");
+  const [newCategory, setNewCategory] = useState<"ga" | "purchasing">("ga");
 
   // Edit Modal
   const [editDialog, setEditDialog] = useState<{
@@ -87,6 +88,7 @@ export default function StokPage() {
   }>({ open: false, item: null });
   const [editName, setEditName] = useState("");
   const [editUnit, setEditUnit] = useState("");
+  const [editCategory, setEditCategory] = useState<"ga" | "purchasing">("ga");
 
   // Toggle Status Modal
   const [toggleDialog, setToggleDialog] = useState<{
@@ -123,11 +125,12 @@ export default function StokPage() {
 
     startTransition(async () => {
       try {
-        await createItem(newName, newUnit);
+        await createItem(newName, newUnit, newCategory);
         toast.success(`Barang ${newName} berhasil ditambahkan!`);
         setCreateDialogOpen(false);
         setNewName("");
         setNewUnit("");
+        setNewCategory("ga");
         loadItems();
       } catch (error: any) {
         toast.error(error.message || "Gagal menambah barang");
@@ -145,7 +148,7 @@ export default function StokPage() {
 
     startTransition(async () => {
       try {
-        await updateItem(editDialog.item!.id, editName, editUnit);
+        await updateItem(editDialog.item!.id, editName, editUnit, editCategory);
         toast.success("Data barang berhasil diperbarui");
         setEditDialog({ open: false, item: null });
         loadItems();
@@ -374,6 +377,7 @@ export default function StokPage() {
                                 setEditDialog({ open: true, item });
                                 setEditName(item.name);
                                 setEditUnit(item.unit);
+                                setEditCategory((item.category as "ga" | "purchasing") || "ga");
                               }}
                               className="h-8 px-2.5 text-xs text-slate-700 border-slate-300 hover:bg-slate-100"
                             >
@@ -511,6 +515,22 @@ export default function StokPage() {
               />
             </div>
 
+            <div className="space-y-2">
+              <Label htmlFor="create-category">Divisi Pengelola Barang</Label>
+              <Select
+                value={newCategory}
+                onValueChange={(val) => val && setNewCategory(val as "ga" | "purchasing")}
+              >
+                <SelectTrigger id="create-category">
+                  <SelectValue placeholder="Pilih Divisi Pengelola" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ga">General Affair (GA)</SelectItem>
+                  <SelectItem value="purchasing">Purchasing</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <DialogFooter className="pt-4">
               <Button
                 type="button"
@@ -575,6 +595,22 @@ export default function StokPage() {
                 onChange={(e) => setEditUnit(e.target.value)}
                 required
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-category">Divisi Pengelola Barang</Label>
+              <Select
+                value={editCategory}
+                onValueChange={(val) => val && setEditCategory(val as "ga" | "purchasing")}
+              >
+                <SelectTrigger id="edit-category">
+                  <SelectValue placeholder="Pilih Divisi Pengelola" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ga">General Affair (GA)</SelectItem>
+                  <SelectItem value="purchasing">Purchasing</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <DialogFooter className="pt-4">
