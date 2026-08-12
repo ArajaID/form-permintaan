@@ -14,7 +14,11 @@ export default async function DashboardLayout({
     headers: reqHeaders,
   });
 
-  if (!session || (session.user as any).isActive === false) {
+  if (!session) {
+    redirect("/login");
+  }
+
+  if ((session.user as any).isActive === false) {
     redirect("/login?error=deactivated");
   }
 
@@ -22,14 +26,14 @@ export default async function DashboardLayout({
   const pathname = reqHeaders.get("x-pathname") || "";
 
   // Strict route authorization check for GA and Purchasing roles
-  if (role === "ga" || role === "purchasing") {
+  if ((role === "ga" || role === "purchasing") && pathname) {
     const isAllowed =
       pathname.startsWith("/penyerahan-barang") ||
       pathname.startsWith("/riwayat-permintaan") ||
       pathname.startsWith("/profil") ||
       pathname.startsWith("/notifikasi");
 
-    if (!isAllowed) {
+    if (!isAllowed && pathname !== "/penyerahan-barang") {
       redirect("/penyerahan-barang");
     }
   }

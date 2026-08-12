@@ -8,6 +8,6 @@ const connectionString = process.env.DATABASE_URL || "mysql://root:ditasayang@12
 
 export const pool = mysql.createPool(connectionString);
 
-export const db = drizzle(pool, { schema, mode: "planetscale" });
+export const db = drizzle(pool, { schema, mode: "default" });
 
 

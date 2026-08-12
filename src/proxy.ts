@@ -17,10 +17,14 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  // Check for session cookie (handles both HTTP dev and HTTPS production secure cookies)
+  // Check for session cookie (handles HTTP dev, HTTPS production, __Secure-, __Host- prefixes)
   const sessionToken =
     request.cookies.get("better-auth.session_token")?.value ||
-    request.cookies.get("__Secure-better-auth.session_token")?.value;
+    request.cookies.get("__Secure-better-auth.session_token")?.value ||
+    request.cookies.get("__Host-better-auth.session_token")?.value ||
+    Array.from(request.cookies.getAll()).find((c) =>
+      c.name.includes("session_token")
+    )?.value;
 
   if (!sessionToken) {
     const loginUrl = new URL("/login", request.url);
