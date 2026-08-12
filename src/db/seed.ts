@@ -6,6 +6,13 @@ import { ne, eq } from "drizzle-orm";
 async function seed() {
   console.log("🌱 Seeding database...\n");
 
+  // 0. Safety check: Protect existing production data
+  const existingUsers = await db.select({ id: schema.users.id }).from(schema.users).limit(1);
+  if (existingUsers.length > 0) {
+    console.log("🛡️ Data lama terdeteksi di database! Seeding dibatalkan otomatis untuk melindungi data yang ada.");
+    process.exit(0);
+  }
+
   // 1. Clear items, requests, movements, notifications
   try {
     await db.delete(schema.requestItems);

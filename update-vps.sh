@@ -15,10 +15,9 @@ echo -e "${CYAN}================================================================
 echo -e "\n${YELLOW}[1/4] Pulling latest code from repository...${NC}"
 git pull
 
-# 2. Install dependencies & push database schema
-echo -e "\n${YELLOW}[2/4] Installing dependencies & updating MariaDB schema...${NC}"
+# 2. Install dependencies
+echo -e "\n${YELLOW}[2/4] Installing dependencies...${NC}"
 npm ci
-npx drizzle-kit push
 
 # 3. Build Next.js Production
 echo -e "\n${YELLOW}[3/4] Building Next.js production bundle...${NC}"

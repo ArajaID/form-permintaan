@@ -70,9 +70,8 @@ else
 fi
 
 # 5. Install NPM Packages & Build
-echo -e "\n${YELLOW}[5/6] Installing dependencies, pushing database schema & building app...${NC}"
+echo -e "\n${YELLOW}[5/6] Installing dependencies & building app...${NC}"
 npm ci
-npx drizzle-kit push
 npx tsx src/db/seed.ts || true
 npm run build
 
