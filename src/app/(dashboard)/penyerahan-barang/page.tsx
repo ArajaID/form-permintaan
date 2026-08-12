@@ -136,6 +136,17 @@ export default function PenyerahanBarangPage() {
   };
 
   const [activeTab, setActiveTab] = useState<"ready" | "completed">("ready");
+  const [selectedDivision, setSelectedDivision] = useState<"all" | "ga" | "purchasing">("all");
+
+  const filterByDivision = (reqList: RequestData[]) => {
+    if (selectedDivision === "all") return reqList;
+    return reqList.filter((r) =>
+      r.requestItems.some((ri: any) => (ri.item.category || "ga") === selectedDivision)
+    );
+  };
+
+  const filteredReadyForHandover = filterByDivision(readyForHandover);
+  const filteredHandedOverList = filterByDivision(handedOverList);
 
   return (
     <>
@@ -152,7 +163,7 @@ export default function PenyerahanBarangPage() {
                 Penyerahan Barang Produksi
               </h1>
               <p className="text-sm text-slate-500">
-                Menu khusus Tim GA & Purchasing untuk memproses dan menandatangani penyerahan fisik barang
+                Menu khusus Tim GA &amp; Purchasing untuk memproses dan menandatangani penyerahan fisik barang
               </p>
             </div>
           </div>
@@ -170,30 +181,68 @@ export default function PenyerahanBarangPage() {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl w-fit">
-        <button
-          onClick={() => setActiveTab("ready")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-all cursor-pointer ${
-            activeTab === "ready"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5 text-amber-600" />
-          Siap Diserahkan ({readyForHandover.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("completed")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-all cursor-pointer ${
-            activeTab === "completed"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          Riwayat Penyerahan ({handedOverList.length})
-        </button>
+      {/* Controls & Division Filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow-2xs border border-slate-200">
+          <button
+            onClick={() => setActiveTab("ready")}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-all cursor-pointer ${
+              activeTab === "ready"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            Siap Diserahkan ({readyForHandover.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("completed")}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-all cursor-pointer ${
+              activeTab === "completed"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Riwayat Penyerahan ({handedOverList.length})
+          </button>
+        </div>
+
+        {/* Division Filter */}
+        <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl shadow-2xs border border-slate-200">
+          <span className="text-[11px] font-bold text-slate-400 uppercase px-2">Divisi Penyerah:</span>
+          <button
+            onClick={() => setSelectedDivision("all")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              selectedDivision === "all"
+                ? "bg-slate-900 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            Semua
+          </button>
+          <button
+            onClick={() => setSelectedDivision("ga")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              selectedDivision === "ga"
+                ? "bg-emerald-700 text-white"
+                : "text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"
+            }`}
+          >
+            Tim GA (General Affairs)
+          </button>
+          <button
+            onClick={() => setSelectedDivision("purchasing")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              selectedDivision === "purchasing"
+                ? "bg-amber-700 text-white"
+                : "text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+            }`}
+          >
+            Tim Purchasing
+          </button>
+        </div>
       </div>
 
       {/* Tab 1: Siap Diserahkan */}
@@ -206,7 +255,7 @@ export default function PenyerahanBarangPage() {
                 <p>Memuat daftar barang yang siap diserahkan...</p>
               </CardContent>
             </Card>
-          ) : readyForHandover.length === 0 ? (
+          ) : filteredReadyForHandover.length === 0 ? (
             <Card className="border border-slate-200/80 shadow-xs rounded-2xl bg-white">
               <CardContent className="p-12 text-center">
                 <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
@@ -214,12 +263,12 @@ export default function PenyerahanBarangPage() {
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">Tidak Ada Antrean Penyerahan</h3>
                 <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
-                  Semua permintaan barang yang disetujui supervisor telah diserahkan atau belum ada persetujuan baru.
+                  Semua permintaan barang yang disetujui supervisor telah diserahkan atau tidak cocok dengan filter divisi terpilih.
                 </p>
               </CardContent>
             </Card>
           ) : (
-            readyForHandover.map((req) => (
+            filteredReadyForHandover.map((req) => (
               <Card key={req.id} className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden bg-white hover:border-emerald-200 transition-all">
                 <CardHeader className="bg-slate-50/80 border-b border-slate-100 py-3.5 px-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -232,16 +281,25 @@ export default function PenyerahanBarangPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
                         Disetujui Supervisor
                       </Badge>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDirectPrint(req)}
+                        className="bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 font-bold text-xs h-9 px-3 rounded-xl shadow-2xs cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5 mr-1.5 text-amber-700" />
+                        Cetak Draft Form (Tanpa TTD GA/Purchasing)
+                      </Button>
                       <Button
                         onClick={() => openHandoverModal(req)}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-md shadow-emerald-600/20 cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5 mr-1.5" />
-                        Serahkan Barang & TTD
+                        Serahkan Barang &amp; TTD
                       </Button>
                     </div>
                   </div>
@@ -268,21 +326,36 @@ export default function PenyerahanBarangPage() {
                         <TableRow className="bg-slate-50 text-[11px]">
                           <TableHead className="w-12 text-center font-bold">No</TableHead>
                           <TableHead className="font-bold">Nama Barang</TableHead>
+                          <TableHead className="text-center font-bold">Divisi Pengelola</TableHead>
                           <TableHead className="text-center font-bold">Satuan</TableHead>
                           <TableHead className="text-right font-bold">Jumlah Diminta</TableHead>
                           <TableHead className="font-bold">Catatan</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {req.requestItems.map((ri: any, idx: number) => (
-                          <TableRow key={ri.id} className="text-xs">
-                            <TableCell className="text-center font-mono font-bold text-slate-400">{idx + 1}</TableCell>
-                            <TableCell className="font-bold text-slate-900">{ri.item.name}</TableCell>
-                            <TableCell className="text-center text-slate-600">{ri.item.unit}</TableCell>
-                            <TableCell className="text-right font-extrabold text-emerald-700">{ri.quantity} {ri.item.unit}</TableCell>
-                            <TableCell className="text-slate-500">{ri.note || "-"}</TableCell>
-                          </TableRow>
-                        ))}
+                        {req.requestItems.map((ri: any, idx: number) => {
+                          const cat = ri.item.category || "ga";
+                          return (
+                            <TableRow key={ri.id} className="text-xs">
+                              <TableCell className="text-center font-mono font-bold text-slate-400">{idx + 1}</TableCell>
+                              <TableCell className="font-bold text-slate-900">{ri.item.name}</TableCell>
+                              <TableCell className="text-center">
+                                {cat === "purchasing" ? (
+                                  <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 text-[10px] py-0.5 px-2 font-bold">
+                                    Purchasing
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-300 text-[10px] py-0.5 px-2 font-bold">
+                                    Tim GA
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-center text-slate-600">{ri.item.unit}</TableCell>
+                              <TableCell className="text-right font-extrabold text-emerald-700">{ri.quantity} {ri.item.unit}</TableCell>
+                              <TableCell className="text-slate-500">{ri.note || "-"}</TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>
@@ -296,14 +369,14 @@ export default function PenyerahanBarangPage() {
       {/* Tab 2: Sudah Diserahkan */}
       {activeTab === "completed" && (
         <div className="space-y-4">
-          {handedOverList.length === 0 ? (
+          {filteredHandedOverList.length === 0 ? (
             <Card className="border border-slate-200/80 shadow-xs rounded-2xl bg-white">
               <CardContent className="p-12 text-center text-slate-500">
-                Belum ada riwayat penyerahan barang.
+                Belum ada riwayat penyerahan barang yang cocok dengan kriteria filter.
               </CardContent>
             </Card>
           ) : (
-            handedOverList.map((req) => (
+            filteredHandedOverList.map((req) => (
               <Card key={req.id} className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden bg-white">
                 <CardHeader className="bg-slate-50/80 border-b border-slate-100 py-3.5 px-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

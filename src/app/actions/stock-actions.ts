@@ -151,7 +151,7 @@ export async function getStockMovements(
   return filtered;
 }
 
-export async function createItem(name: string, unit: string) {
+export async function createItem(name: string, unit: string, category: "ga" | "purchasing" = "ga") {
   const session = await getSession();
   const role = (session.user as any).role;
   if (role !== "supervisor" && role !== "plant_manager") {
@@ -169,6 +169,7 @@ export async function createItem(name: string, unit: string) {
     .values({
       name: name.trim(),
       unit: unit.trim(),
+      category: category || "ga",
       stock: 0,
       isActive: true,
       createdAt: new Date(),
@@ -184,7 +185,7 @@ export async function createItem(name: string, unit: string) {
   return newItem;
 }
 
-export async function updateItem(id: number, name: string, unit: string) {
+export async function updateItem(id: number, name: string, unit: string, category?: "ga" | "purchasing") {
   const session = await getSession();
   const role = (session.user as any).role;
   if (role !== "supervisor" && role !== "plant_manager") {
@@ -195,6 +196,7 @@ export async function updateItem(id: number, name: string, unit: string) {
     .set({
       name: name.trim(),
       unit: unit.trim(),
+      ...(category ? { category } : {}),
     })
     .where(eq(items.id, id));
 

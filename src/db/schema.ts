@@ -75,6 +75,7 @@ export const items = mysqlTable("items", {
   id: int("id").primaryKey().autoincrement(),
   name: varchar("name", { length: 255 }).notNull(),
   unit: varchar("unit", { length: 50 }).notNull(),
+  category: mysqlEnum("category", ["ga", "purchasing"]).notNull().default("ga"),
   stock: int("stock").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { mode: "date" }).notNull(),

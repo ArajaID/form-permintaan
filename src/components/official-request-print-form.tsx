@@ -36,29 +36,39 @@ export interface PrintableRequestData {
     item: {
       name: string;
       unit: string;
+      category?: string | null;
     };
   }>;
 }
 
 interface OfficialRequestPrintFormProps {
   request: PrintableRequestData;
+  filterDivision?: "all" | "ga" | "purchasing";
 }
 
-export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormProps) {
-  const totalQuantity = request.requestItems.reduce(
+export function OfficialRequestPrintForm({ request, filterDivision = "all" }: OfficialRequestPrintFormProps) {
+  const filteredItems = request.requestItems.filter((item) => {
+    if (filterDivision === "ga") return (item.item.category || "ga") === "ga";
+    if (filterDivision === "purchasing") return item.item.category === "purchasing";
+    return true;
+  });
+
+  const displayItems = filteredItems.length > 0 ? filteredItems : request.requestItems;
+
+  const totalQuantity = displayItems.reduce(
     (sum, item) => sum + item.quantity,
     0
   );
-  const totalRealizedQuantity = request.requestItems.reduce(
+  const totalRealizedQuantity = displayItems.reduce(
     (sum, item) => sum + (item.realizedQuantity ?? item.quantity),
     0
   );
-  const totalItemsCount = request.requestItems.length;
+  const totalItemsCount = displayItems.length;
 
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "disetujui":
-        return "Disetujui Atasan";
+        return "Disetujui Atasan (Siap Diserahkan)";
       case "diserahkan":
         return "Barang Telah Diserahkan";
       case "ditolak":
@@ -92,6 +102,16 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
 
   const isHandedOver = request.status === "diserahkan";
 
+  // Check categories present in items
+  const hasGA = displayItems.some((i) => (i.item.category || "ga") === "ga");
+  const hasPurchasing = displayItems.some((i) => i.item.category === "purchasing");
+  let divisionLabel = "DIVISI GA & PURCHASING";
+  if (filterDivision === "ga" || (hasGA && !hasPurchasing)) {
+    divisionLabel = "DIVISI GENERAL AFFAIRS (GA)";
+  } else if (filterDivision === "purchasing" || (hasPurchasing && !hasGA)) {
+    divisionLabel = "DIVISI PURCHASING";
+  }
+
   return (
     <div
       style={{
@@ -105,6 +125,25 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
         padding: "2px",
       }}
     >
+      {/* Draft Banner if before handover */}
+      {!isHandedOver && (
+        <div
+          style={{
+            backgroundColor: "#fffbeb",
+            border: "1px dashed #d97706",
+            color: "#92400e",
+            padding: "6px 12px",
+            borderRadius: "6px",
+            marginBottom: "12px",
+            fontSize: "8.5pt",
+            fontWeight: "bold",
+            textAlign: "center",
+          }}
+        >
+          ⚠️ DRAFT CETAKAN PERMINTAAN — SEBELUM DISERAHKAN (TANPA TTD GA / PURCHASING)
+        </div>
+      )}
+
       {/* Kop Surat Perusahaan */}
       <div
         style={{
@@ -130,8 +169,8 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
           >
             PT UNINDO AJIDHARMA INDUSTRY
           </h1>
-          <p style={{ fontSize: "8.5pt", color: "#444444", margin: "2px 0 0 0" }}>
-            Divisi Manufaktur &amp; Sistem Permintaan Barang Produksi
+          <p style={{ fontSize: "8.5pt", color: "#444444", margin: "2px 0 0 0", fontWeight: "bold" }}>
+            {divisionLabel}
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -145,7 +184,7 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
               color: "#000000",
             }}
           >
-            FORM PERMINTAAN BARANG PRODUKSI
+            {isHandedOver ? "FORM PERMINTAAN & PENYERAHAN BARANG" : "DRAFT FORM PERMINTAAN BARANG"}
           </h2>
           <p style={{ fontSize: "9pt", fontWeight: "bold", margin: "3px 0 0 0", color: "#000000" }}>
             No. Registrasi: NGR-REQ-#{request.id}
@@ -270,8 +309,9 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
       </table>
 
       {/* Goods Detail Table */}
-      <div style={{ marginBottom: "5px", fontWeight: "bold", fontSize: "9pt" }}>
-        RINCIAN BARANG PRODUKSI YANG DIMINTA:
+      <div style={{ marginBottom: "5px", fontWeight: "bold", fontSize: "9pt", display: "flex", justifyContent: "space-between" }}>
+        <span>RINCIAN BARANG PRODUKSI YANG DIMINTA:</span>
+        <span style={{ fontSize: "8pt", color: "#666666" }}>Kategori: {divisionLabel}</span>
       </div>
       <table
         style={{
@@ -310,15 +350,30 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
           </tr>
         </thead>
         <tbody>
-          {request.requestItems.map((ri, idx) => {
+          {displayItems.map((ri, idx) => {
             const realizedQty = ri.realizedQuantity ?? ri.quantity;
+            const itemCat = ri.item.category || "ga";
             return (
               <tr key={ri.id}>
                 <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
                   {idx + 1}
                 </td>
                 <td style={{ border: cellBorderStyle, padding: "5px 8px", fontWeight: "bold", boxSizing: "border-box", wordBreak: "break-word" }}>
-                  {ri.item.name}
+                  {ri.item.name}{" "}
+                  <span
+                    style={{
+                      fontSize: "7.5pt",
+                      fontWeight: "bold",
+                      color: itemCat === "purchasing" ? "#92400e" : "#065f46",
+                      backgroundColor: itemCat === "purchasing" ? "#fef3c7" : "#d1fae5",
+                      padding: "1px 5px",
+                      borderRadius: "3px",
+                      marginLeft: "4px",
+                      border: `1px solid ${itemCat === "purchasing" ? "#fde68a" : "#a7f3d0"}`,
+                    }}
+                  >
+                    [{itemCat.toUpperCase()}]
+                  </span>
                 </td>
                 <td style={{ border: cellBorderStyle, padding: "5px", textAlign: "center", boxSizing: "border-box" }}>
                   {ri.item.unit}
@@ -363,6 +418,7 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
         <table className="no-border-table" style={{ width: "100%", tableLayout: "fixed", border: "none", borderCollapse: "collapse" }}>
           <tbody>
             <tr>
+              {/* Pemohon */}
               <td style={{ border: "none", width: "33.33%", textAlign: "center", verticalAlign: "top", padding: "0 4px" }}>
                 <DigitalSignatureStamp
                   title="Pemohon (Production Leader)"
@@ -374,6 +430,8 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
                   type="requester"
                 />
               </td>
+
+              {/* Penyetuju */}
               <td style={{ border: "none", width: "33.33%", textAlign: "center", verticalAlign: "top", padding: "0 4px" }}>
                 <DigitalSignatureStamp
                   title="Penyetuju (Supervisor / PM)"
@@ -391,22 +449,54 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
                   type="reviewer"
                 />
               </td>
+
+              {/* Penyerah Barang: GA / Purchasing */}
               <td style={{ border: "none", width: "33.34%", textAlign: "center", verticalAlign: "top", padding: "0 4px" }}>
-                <DigitalSignatureStamp
-                  title="Penyerah Barang"
-                  signerName={request.handedOverByUser?.name}
-                  signerRole={
-                    request.handedOverByUser?.role === "ga"
-                      ? "Tim GA"
-                      : request.handedOverByUser?.role === "purchasing"
-                      ? "Purchasing"
-                      : request.handedOverByUser?.role
-                  }
-                  timestamp={request.handedOverAt}
-                  statusText="DIGITAL HANDOVER VERIFIED"
-                  requestId={request.id}
-                  type="handover"
-                />
+                {isHandedOver ? (
+                  <DigitalSignatureStamp
+                    title="Penyerah Barang"
+                    signerName={request.handedOverByUser?.name}
+                    signerRole={
+                      request.handedOverByUser?.role === "ga"
+                        ? "Tim GA"
+                        : request.handedOverByUser?.role === "purchasing"
+                        ? "Purchasing"
+                        : request.handedOverByUser?.role
+                    }
+                    timestamp={request.handedOverAt}
+                    statusText="DIGITAL HANDOVER VERIFIED"
+                    requestId={request.id}
+                    type="handover"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      border: "2px dashed #94a3b8",
+                      borderRadius: "8px",
+                      padding: "16px 8px",
+                      backgroundColor: "#f8fafc",
+                      color: "#64748b",
+                      fontSize: "8.5pt",
+                      textAlign: "center",
+                      minHeight: "120px",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    <div style={{ fontWeight: "bold", fontSize: "8.5pt", color: "#475569", marginBottom: "4px" }}>
+                      [ DRAFT - TANPA TTD GA / PURCHASING ]
+                    </div>
+                    <div style={{ fontSize: "8pt", color: "#64748b", fontWeight: "bold" }}>
+                      Penyerah Barang (GA / Purchasing)
+                    </div>
+                    <div style={{ fontSize: "7.5pt", fontStyle: "italic", marginTop: "8px", color: "#94a3b8" }}>
+                      *Tanda tangan digital diterbitkan setelah fisik barang diserahkan
+                    </div>
+                  </div>
+                )}
               </td>
             </tr>
           </tbody>
@@ -424,8 +514,9 @@ export function OfficialRequestPrintForm({ request }: OfficialRequestPrintFormPr
           textAlign: "center",
         }}
       >
-        Dokumen ini diproses dan dicetak secara otomatis dari Sistem Informasi Internal PT Unindo Ajidharma Industry. Sah sebagai bukti serah terima barang produksi.
+        Dokumen ini diproses dan dicetak secara otomatis dari Sistem Informasi Internal PT Unindo Ajidharma Industry. {isHandedOver ? "Sah sebagai bukti serah terima barang produksi." : "Draft sebelum penyerahan barang."}
       </div>
     </div>
   );
 }
+

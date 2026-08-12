@@ -102,26 +102,27 @@ async function seed() {
   }
 
   // 4. Seed initial sample items / products
-  const initialItems = [
-    { name: "Sarung Tangan Karet Latex", unit: "Box", stock: 100 },
-    { name: "Masker Medis 3-Ply", unit: "Box", stock: 150 },
-    { name: "Kacamata Safety Bening", unit: "Pcs", stock: 50 },
-    { name: "Sepatu Safety Boot", unit: "Pasang", stock: 30 },
-    { name: "Helm Safety Industri", unit: "Pcs", stock: 25 },
-    { name: "Lakban Bening 2 Inch", unit: "Roll", stock: 200 },
-    { name: "Majun Katun Clean", unit: "Kg", stock: 80 },
-    { name: "Spidol Permanent Hitam", unit: "Pcs", stock: 120 },
+  const initialItems: { name: string; unit: string; stock: number; category: "ga" | "purchasing" }[] = [
+    { name: "Sarung Tangan Karet Latex", unit: "Box", stock: 100, category: "ga" },
+    { name: "Masker Medis 3-Ply", unit: "Box", stock: 150, category: "ga" },
+    { name: "Kacamata Safety Bening", unit: "Pcs", stock: 50, category: "ga" },
+    { name: "Sepatu Safety Boot", unit: "Pasang", stock: 30, category: "ga" },
+    { name: "Helm Safety Industri", unit: "Pcs", stock: 25, category: "ga" },
+    { name: "Lakban Bening 2 Inch", unit: "Roll", stock: 200, category: "purchasing" },
+    { name: "Majun Katun Clean", unit: "Kg", stock: 80, category: "purchasing" },
+    { name: "Spidol Permanent Hitam", unit: "Pcs", stock: 120, category: "ga" },
   ];
 
   for (const item of initialItems) {
     await db.insert(schema.items).values({
       name: item.name,
       unit: item.unit,
+      category: item.category,
       stock: item.stock,
       isActive: true,
       createdAt: new Date(),
     });
-    console.log(`📦 Item created: ${item.name} (${item.stock} ${item.unit})`);
+    console.log(`📦 Item created: ${item.name} (${item.stock} ${item.unit}) [${item.category.toUpperCase()}]`);
   }
 
   console.log("\n✅ Seeding complete!");

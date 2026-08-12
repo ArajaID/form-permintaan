@@ -292,6 +292,7 @@ export default function StokPage() {
                   <TableRow className="bg-slate-50/80">
                     <TableHead className="w-14 text-center font-bold">No</TableHead>
                     <TableHead className="font-bold">Nama Barang</TableHead>
+                    <TableHead className="font-bold">Divisi Pengelola</TableHead>
                     <TableHead className="font-bold">Satuan</TableHead>
                     <TableHead className="text-right font-bold">Jumlah Stok</TableHead>
                     <TableHead className="font-bold">Status Stok</TableHead>
@@ -330,6 +331,17 @@ export default function StokPage() {
                             </p>
                           </div>
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        {item.category === "purchasing" ? (
+                          <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 text-[11px] font-bold py-0.5">
+                            Purchasing
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-300 text-[11px] font-bold py-0.5">
+                            Tim GA
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-sm font-medium text-slate-600">
                         {item.unit}

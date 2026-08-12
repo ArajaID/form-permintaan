@@ -441,12 +441,14 @@ export default async function DetailPermintaanPage({
       </Card>
 
       {/* On-Screen Document Preview Card */}
-      {(request.status === "disetujui" || request.status === "diserahkan") && (
+      {request.status !== "ditolak" && (
         <Card className="no-print border border-slate-200 shadow-md rounded-2xl overflow-hidden bg-slate-100 p-4 md:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
               <Printer className="w-4 h-4 text-emerald-600" />
-              Pratinjau Dokumen Cetak Resmi A4
+              {request.status === "diserahkan"
+                ? "Pratinjau Dokumen Cetak Resmi A4 (Lengkap TTD)"
+                : "Pratinjau Draft Dokumen Cetak A4 (Tanpa TTD GA/Purchasing)"}
             </h3>
             <span className="text-xs text-slate-500 font-medium">Form Siap Dicetak / Disimpan ke PDF</span>
           </div>
