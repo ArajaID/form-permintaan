@@ -8,6 +8,13 @@
       "when": 1786528466387,
       "tag": "0000_kind_shiva",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796780138034,
+      "tag": "0001_add_admin_role",
+      "breakpoints": true
     }
   ]
 }

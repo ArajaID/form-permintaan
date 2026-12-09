@@ -205,7 +205,11 @@ export default async function VerifikasiDokumenPage({
                       <div>
                         <p className="font-bold text-slate-900 text-sm">{request.reviewer.name}</p>
                         <p className="text-xs text-slate-500 font-mono font-medium">
-                          {request.reviewer.role === "supervisor" ? "Supervisor" : "Plant Manager"} (NIK: {request.reviewer.nik || request.reviewer.username || request.reviewer.email})
+                          {request.reviewer.role === "supervisor"
+                            ? "Supervisor"
+                            : request.reviewer.role === "admin"
+                              ? "Admin"
+                              : "Plant Manager"} (NIK: {request.reviewer.nik || request.reviewer.username || request.reviewer.email})
                         </p>
                       </div>
                     </div>

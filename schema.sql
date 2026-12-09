@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 	`nik` varchar(50),
 	`username` varchar(255),
 	`image` text,
-	`role` enum('leader','supervisor','plant_manager','ga','purchasing') NOT NULL DEFAULT 'leader',
+	`role` enum('leader','supervisor','plant_manager','ga','purchasing','admin') NOT NULL DEFAULT 'leader',
 	`is_active` boolean NOT NULL DEFAULT true,
 	`created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	`updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

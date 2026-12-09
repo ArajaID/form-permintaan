@@ -18,10 +18,10 @@ ALTER TABLE `requests` ADD COLUMN IF NOT EXISTS `handover_note` TEXT NULL;
 -- 3. Update tabel request_items (Tambah kuantitas terealisasi)
 ALTER TABLE `request_items` ADD COLUMN IF NOT EXISTS `realized_quantity` INT NULL;
 
--- 4. Update tabel users (Tambah NIK, username, & role GA/Purchasing)
+-- 4. Update tabel users (Tambah NIK, username, & role GA/Purchasing/Admin)
 ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `nik` VARCHAR(50) NULL;
 ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `username` VARCHAR(255) NULL;
-ALTER TABLE `users` MODIFY COLUMN `role` ENUM('leader', 'supervisor', 'plant_manager', 'ga', 'purchasing') NOT NULL DEFAULT 'leader';
+ALTER TABLE `users` MODIFY COLUMN `role` ENUM('leader', 'supervisor', 'plant_manager', 'ga', 'purchasing', 'admin') NOT NULL DEFAULT 'leader';
 
 -- 5. Foreign Key Constraints (opsional / aman jika sudah ada)
 -- Perbaiki penyerahan barang foreign key jika belum ada

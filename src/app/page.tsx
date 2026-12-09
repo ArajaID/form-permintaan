@@ -10,5 +10,9 @@ export default async function Home() {
     redirect("/penyerahan-barang");
   }
 
+  if (role === "admin") {
+    redirect("/buat-permintaan");
+  }
+
   redirect("/dashboard");
 }

@@ -38,6 +38,25 @@ export default async function DashboardLayout({
     }
   }
 
+  if (role === "admin" && pathname) {
+    const allowedPaths = [
+      "/buat-permintaan",
+      "/riwayat-permintaan",
+      "/stok",
+      "/stok-keluar",
+      "/kartu-stok",
+      "/notifikasi",
+      "/profil",
+    ];
+    const isAllowed = allowedPaths.some(
+      (path) => pathname === path || pathname.startsWith(`${path}/`)
+    );
+
+    if (!isAllowed) {
+      redirect("/buat-permintaan");
+    }
+  }
+
   const unreadCount = await getUnreadCount();
 
   return (

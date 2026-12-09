@@ -33,6 +33,7 @@ const roleLabels: Record<string, string> = {
   plant_manager: "Plant Manager",
   ga: "Tim GA",
   purchasing: "Purchasing",
+  admin: "Admin",
 };
 
 export function Header({ user, unreadCount, onMenuClick }: HeaderProps) {

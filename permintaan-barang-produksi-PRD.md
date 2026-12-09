@@ -16,19 +16,19 @@ Dengan aplikasi ini, proses permintaan barang menjadi lebih cepat, lebih transpa
 
 ## 2. Requirements
 
-- **Peran Pengguna**: Aplikasi harus mendukung tiga peran — Leader, Supervisor, dan Plant Manager — dengan hak akses berbeda.
+- **Peran Pengguna**: Aplikasi mendukung Leader, Supervisor, Plant Manager, General Affair (GA), Purchasing, dan Admin dengan hak akses berbeda.
 - **Login & Keamanan**: Setiap pengguna harus masuk dengan akun dan kata sandi. Sesi harus aman dan bisa diakhiri kapan saja.
-- **Alur Permintaan**: Leader dapat membuat permintaan, lalu atasan menyetujui atau menolak. Pemohon mendapat notifikasi hasilnya.
+- **Alur Permintaan**: Leader dan Admin dapat membuat permintaan, lalu atasan menyetujui atau menolak. Pemohon mendapat notifikasi hasilnya.
 - **Manajemen Stok**: Sistem harus mencatat barang masuk dan barang keluar, sehingga stok yang ditampilkan selalu mutakhir.
 - **Pencarian & Penyaringan**: Permintaan dan stok harus bisa dicari berdasarkan barang, pemohon, atau tanggal agar mudah ditemukan.
-- **Hak Akses**: Supervisor dan Plant Manager melihat antrean permintaan; hanya peran yang berwenang yang bisa menyetujui/menolak; leader hanya bisa membuat permintaan dan melihat statusnya.
+- **Hak Akses**: Supervisor dan Plant Manager melihat serta memproses antrean permintaan. Admin dapat membuat permintaan serta melihat riwayat, stok, stok keluar, kartu stok, notifikasi, dan profil, serta menambah barang; Admin tidak dapat membuka antrean permintaan.
 - **Riwayat Lengkap**: Semua permintaan dan pergerakan stok tersimpan lengkap sebagai catatan administrasi.
 - **Notifikasi**: Sistem memberi tahu pemohon saat permintaan disetujui atau ditolak.
 
 ## 3. Core Features
 
 ### Fase 1 — Buat Permintaan
-- **Pilih Barang** — Leader mencari dan memilih barang yang dibutuhkan dari daftar stok tersedia.
+- **Pilih Barang** — Leader atau Admin mencari dan memilih barang yang dibutuhkan dari daftar stok tersedia.
 - **Lengkapi Detail** — Mengisi jumlah, keperluan, dan catatan agar permintaan jelas.
 - **Kirim Permintaan** — Mengirim permintaan ke atasan untuk langsung diproses.
 
@@ -149,7 +149,7 @@ erDiagram
 - `name` (teks) — nama lengkap pengguna.
 - `email` (teks) — alamat email untuk login, unik.
 - `password_hash` (teks) — kata sandi yang sudah dienkripsi.
-- `role` (teks) — peran pengguna: `leader`, `supervisor`, atau `plant_manager`.
+- `role` (teks) — peran pengguna, termasuk `leader`, `supervisor`, `plant_manager`, `ga`, `purchasing`, dan `admin`.
 
 **items**
 - `id` (teks/angka) — identitas unik barang.

@@ -112,7 +112,10 @@ export async function createRequest(
     .select()
     .from(users)
     .where(
-      or(eq(users.role, "supervisor"), eq(users.role, "plant_manager"))
+      or(
+        eq(users.role, "supervisor"),
+        eq(users.role, "plant_manager")
+      )
     );
 
   for (const approver of approvers) {
@@ -184,7 +187,7 @@ export async function approveRequest(requestId: number, reason?: string) {
     await db.insert(notifications)
       .values({
         userId: teamMember.id,
-        message: `Permintaan #${requestId} telah disetujui supervisor dan siap diserahkan`,
+        message: `Permintaan #${requestId} telah disetujui atasan dan siap diserahkan`,
         requestId: requestId,
         createdAt: new Date(),
       });

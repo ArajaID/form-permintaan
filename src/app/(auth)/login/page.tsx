@@ -43,6 +43,8 @@ export default function LoginPage() {
       const userRole = (result?.data?.user as any)?.role;
       if (userRole === "ga" || userRole === "purchasing") {
         router.push("/penyerahan-barang");
+      } else if (userRole === "admin") {
+        router.push("/buat-permintaan");
       } else {
         router.push("/dashboard");
       }

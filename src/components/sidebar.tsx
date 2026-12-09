@@ -40,7 +40,7 @@ const allMenuItems = [
     label: "Buat Permintaan",
     href: "/buat-permintaan",
     icon: ClipboardList,
-    roles: ["leader"],
+    roles: ["leader", "admin"],
   },
   {
     label: "Antrean Permintaan",
@@ -58,13 +58,13 @@ const allMenuItems = [
     label: "Riwayat Permintaan",
     href: "/riwayat-permintaan",
     icon: History,
-    roles: ["leader", "supervisor", "plant_manager"],
+    roles: ["leader", "supervisor", "plant_manager", "admin"],
   },
   {
     label: "Stok Barang",
     href: "/stok",
     icon: Package,
-    roles: ["leader", "supervisor", "plant_manager"],
+    roles: ["leader", "supervisor", "plant_manager", "admin"],
   },
   {
     label: "Stok Masuk",
@@ -76,13 +76,13 @@ const allMenuItems = [
     label: "Stok Keluar",
     href: "/stok-keluar",
     icon: ArrowUpFromLine,
-    roles: ["supervisor", "plant_manager"],
+    roles: ["supervisor", "plant_manager", "admin"],
   },
   {
     label: "Kartu Stok",
     href: "/kartu-stok",
     icon: FileText,
-    roles: ["leader", "supervisor", "plant_manager"],
+    roles: ["leader", "supervisor", "plant_manager", "admin"],
   },
   {
     label: "Manajemen Karyawan",
@@ -100,13 +100,13 @@ const allMenuItems = [
     label: "Notifikasi",
     href: "/notifikasi",
     icon: Bell,
-    roles: ["leader", "supervisor", "plant_manager", "ga", "purchasing"],
+    roles: ["leader", "supervisor", "plant_manager", "ga", "purchasing", "admin"],
   },
   {
     label: "Profil Saya",
     href: "/profil",
     icon: UserCog,
-    roles: ["leader", "supervisor", "plant_manager", "ga", "purchasing"],
+    roles: ["leader", "supervisor", "plant_manager", "ga", "purchasing", "admin"],
   },
 ];
 

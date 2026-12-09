@@ -64,6 +64,7 @@ const roleLabels: Record<string, string> = {
   plant_manager: "Plant Manager",
   ga: "Tim General Affair (GA)",
   purchasing: "Tim Purchasing",
+  admin: "Admin",
 };
 
 const roleBadgeStyles: Record<string, string> = {
@@ -72,6 +73,7 @@ const roleBadgeStyles: Record<string, string> = {
   plant_manager: "bg-indigo-50 text-indigo-700 border-indigo-200",
   ga: "bg-emerald-50 text-emerald-700 border-emerald-200",
   purchasing: "bg-amber-50 text-amber-700 border-amber-200",
+  admin: "bg-red-50 text-red-700 border-red-200",
 };
 
 export default function KaryawanPage() {
@@ -85,7 +87,7 @@ export default function KaryawanPage() {
   const [name, setName] = useState("");
   const [nik, setNik] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"leader" | "supervisor" | "plant_manager" | "ga" | "purchasing">("leader");
+  const [role, setRole] = useState<"leader" | "supervisor" | "plant_manager" | "ga" | "purchasing" | "admin">("leader");
   const [showPassword, setShowPassword] = useState(false);
 
   // Edit Dialog State
@@ -95,7 +97,7 @@ export default function KaryawanPage() {
   }>({ open: false, employee: null });
   const [editName, setEditName] = useState("");
   const [editNik, setEditNik] = useState("");
-  const [editRole, setEditRole] = useState<"leader" | "supervisor" | "plant_manager" | "ga" | "purchasing">("leader");
+  const [editRole, setEditRole] = useState<"leader" | "supervisor" | "plant_manager" | "ga" | "purchasing" | "admin">("leader");
 
   // Toggle Confirm Dialog State
   const [toggleDialog, setToggleDialog] = useState<{
@@ -487,6 +489,7 @@ export default function KaryawanPage() {
                   <SelectItem value="plant_manager">Plant Manager</SelectItem>
                   <SelectItem value="ga">Tim General Affair (GA)</SelectItem>
                   <SelectItem value="purchasing">Tim Purchasing</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -581,6 +584,7 @@ export default function KaryawanPage() {
                   <SelectItem value="plant_manager">Plant Manager</SelectItem>
                   <SelectItem value="ga">Tim General Affair (GA)</SelectItem>
                   <SelectItem value="purchasing">Tim Purchasing</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
                 </SelectContent>
               </Select>
             </div>

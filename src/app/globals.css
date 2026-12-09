@@ -213,6 +213,163 @@
   .print-only table.no-border-table td {
     border: none !important;
   }
+
+  .stock-opname-print {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8pt !important;
+  }
+
+  body:has(.stock-opname-print) > div,
+  body:has(.stock-opname-print) > div > div,
+  body:has(.stock-opname-print) > div > div > div {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .stock-opname-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px double #000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .stock-opname-heading h1 {
+    font-size: 13pt;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .stock-opname-heading p {
+    font-size: 11pt;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .stock-opname-date {
+    text-align: right;
+  }
+
+  .stock-opname-date strong {
+    display: block;
+    margin-top: 3px;
+  }
+
+  .stock-opname-instructions {
+    margin: 0 0 8px;
+    font-size: 8pt;
+  }
+
+  .stock-opname-print .stock-opname-details {
+    margin-bottom: 10px;
+  }
+
+  .stock-opname-print .stock-opname-details th,
+  .stock-opname-print .stock-opname-details td {
+    height: 8mm;
+    padding: 4px 6px !important;
+  }
+
+  .stock-opname-print .stock-opname-details th {
+    width: 18%;
+    text-align: left;
+  }
+
+  .stock-opname-print .stock-opname-details td {
+    width: 32%;
+  }
+
+  .stock-opname-print .stock-opname-table {
+    font-size: 7.5pt;
+  }
+
+  .stock-opname-print .stock-opname-table thead {
+    display: table-header-group;
+  }
+
+  .stock-opname-print .stock-opname-table th,
+  .stock-opname-print .stock-opname-table td {
+    padding: 4px 3px !important;
+    vertical-align: middle;
+  }
+
+  .stock-opname-print .stock-opname-table th {
+    text-align: center;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(1) {
+    width: 5%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(2) {
+    width: 23%;
+    text-align: left;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(3) {
+    width: 10%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(4) {
+    width: 8%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(5) {
+    width: 10%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(6) {
+    width: 14%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(7) {
+    width: 9%;
+  }
+
+  .stock-opname-print .stock-opname-table th:nth-child(8) {
+    width: 21%;
+  }
+
+  .stock-opname-print .stock-opname-table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    height: 9mm;
+  }
+
+  .stock-opname-number {
+    text-align: center;
+  }
+
+  .stock-opname-signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .stock-opname-signatures > div {
+    width: 32%;
+    text-align: center;
+  }
+
+  .stock-opname-signatures p {
+    margin: 0;
+  }
+
+  .stock-opname-signatures div div {
+    height: 22mm;
+  }
+
+  .stock-opname-signatures span {
+    display: block;
+    border-top: 1px solid #000;
+    padding-top: 3px;
+  }
 }
 
 .print-only {

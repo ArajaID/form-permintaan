@@ -434,13 +434,15 @@ export function OfficialRequestPrintForm({ request, filterDivision = "all" }: Of
               {/* Penyetuju */}
               <td style={{ border: "none", width: "33.33%", textAlign: "center", verticalAlign: "top", padding: "0 4px" }}>
                 <DigitalSignatureStamp
-                  title="Penyetuju (Supervisor / PM)"
+                  title="Penyetuju (Supervisor / PM / Admin)"
                   signerName={request.reviewer?.name}
                   signerRole={
                     request.reviewer?.role
                       ? request.reviewer.role === "supervisor"
                         ? "Supervisor"
-                        : "Plant Manager"
+                        : request.reviewer.role === "admin"
+                          ? "Admin"
+                          : "Plant Manager"
                       : undefined
                   }
                   timestamp={request.reviewedAt}

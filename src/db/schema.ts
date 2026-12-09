@@ -21,7 +21,7 @@ export const users = mysqlTable("users", {
   nik: varchar("nik", { length: 50 }).unique(),
   username: varchar("username", { length: 255 }).unique(),
   image: text("image"),
-  role: mysqlEnum("role", ["leader", "supervisor", "plant_manager", "ga", "purchasing"]).notNull().default("leader"),
+  role: mysqlEnum("role", ["leader", "supervisor", "plant_manager", "ga", "purchasing", "admin"]).notNull().default("leader"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { mode: "date" }).notNull(),
   updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),

@@ -72,9 +72,9 @@ export async function addStockOut(
 ) {
   const session = await getSession();
 
-  const allowedRoles = ["supervisor", "plant_manager"];
+  const allowedRoles = ["supervisor", "plant_manager", "admin"];
   if (!session.user.role || !allowedRoles.includes(session.user.role)) {
-    throw new Error("Hanya Supervisor atau Plant Manager yang dapat mencatat stok keluar");
+    throw new Error("Hanya Supervisor, Plant Manager, atau Admin yang dapat mencatat stok keluar");
   }
 
   // Check stock availability
@@ -154,8 +154,8 @@ export async function getStockMovements(
 export async function createItem(name: string, unit: string, category: "ga" | "purchasing" = "ga") {
   const session = await getSession();
   const role = (session.user as any).role;
-  if (role !== "supervisor" && role !== "plant_manager") {
-    throw new Error("Hanya Supervisor dan Plant Manager yang dapat menambah barang");
+  if (role !== "supervisor" && role !== "plant_manager" && role !== "admin") {
+    throw new Error("Hanya Supervisor, Plant Manager, dan Admin yang dapat menambah barang");
   }
 
   const existingRes = await db.select().from(items).where(eq(items.name, name.trim()));

@@ -35,6 +35,7 @@ const roleLabels: Record<string, string> = {
   plant_manager: "Plant Manager",
   ga: "Tim General Affair (GA)",
   purchasing: "Tim Purchasing",
+  admin: "Admin",
 };
 
 export default function ProfilPage() {

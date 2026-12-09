@@ -45,7 +45,7 @@ export async function addEmployee(data: {
   nik: string;
   email?: string;
   password?: string;
-  role: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing";
+  role: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing" | "admin";
 }) {
   const session = await getSession();
   const currentRole = session.user.role;
@@ -131,7 +131,7 @@ export async function updateEmployee(
   data: {
     name: string;
     nik?: string;
-    role?: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing";
+    role?: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing" | "admin";
   }
 ) {
   const session = await getSession();
@@ -156,7 +156,7 @@ export async function updateEmployee(
     name: string;
     nik?: string;
     username?: string;
-    role?: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing";
+    role?: "leader" | "supervisor" | "plant_manager" | "ga" | "purchasing" | "admin";
     updatedAt: Date;
   } = {
     name: data.name.trim(),

@@ -55,6 +55,7 @@ import {
   PackageX,
   ChevronLeft,
   ChevronRight,
+  Printer,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -64,6 +65,7 @@ export default function StokPage() {
   const { data: session } = authClient.useSession();
   const role = (session?.user as any)?.role || "leader";
   const canManage = role === "supervisor" || role === "plant_manager";
+  const canCreate = canManage || role === "admin";
 
   const [items, setItems] = useState<ItemData[]>([]);
   const [search, setSearch] = useState("");
@@ -228,7 +230,8 @@ export default function StokPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+    <div className="space-y-6 no-print">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -237,15 +240,26 @@ export default function StokPage() {
             Master barang & pantauan stok kebutuhan produksi
           </p>
         </div>
-        {canManage && (
+        <div className="flex flex-wrap gap-2">
           <Button
-            onClick={() => setCreateDialogOpen(true)}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-md shadow-blue-500/20"
+            variant="outline"
+            onClick={() => window.print()}
+            disabled={loading || filteredItems.length === 0}
+            className="border-slate-300"
           >
-            <Plus className="w-4 h-4 mr-2" />
-            Tambah Barang Baru
+            <Printer className="w-4 h-4 mr-2" />
+            Cetak Form Stock Opname
           </Button>
-        )}
+          {canCreate && (
+            <Button
+              onClick={() => setCreateDialogOpen(true)}
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-md shadow-blue-500/20"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Tambah Barang Baru
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Filters */}
@@ -687,5 +701,93 @@ export default function StokPage() {
         </DialogContent>
       </Dialog>
     </div>
+
+    <div className="print-only stock-opname-print">
+      <div className="stock-opname-heading">
+        <div>
+          <h1>PT UNINDO AJIDHARMA INDUSTRY</h1>
+          <p>FORMULIR STOCK OPNAME MANUAL</p>
+        </div>
+        <div className="stock-opname-date">
+          Tanggal cetak
+          <strong>
+            {new Intl.DateTimeFormat("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }).format(new Date())}
+          </strong>
+        </div>
+      </div>
+
+      <div className="stock-opname-instructions">
+        Isi jumlah hasil hitung fisik secara manual. Selisih = hasil hitung fisik - stok sistem.
+      </div>
+
+      <table className="stock-opname-details">
+        <tbody>
+          <tr>
+            <th>Periode opname</th>
+            <td></td>
+            <th>Lokasi / gudang</th>
+            <td></td>
+          </tr>
+          <tr>
+            <th>Petugas</th>
+            <td></td>
+            <th>Divisi</th>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table className="stock-opname-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nama Barang</th>
+            <th>Divisi</th>
+            <th>Satuan</th>
+            <th>Stok Sistem</th>
+            <th>Hasil Hitung Fisik</th>
+            <th>Selisih</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredItems.map((item, index) => (
+            <tr key={item.id}>
+              <td className="stock-opname-number">{index + 1}</td>
+              <td>{item.name}</td>
+              <td>{item.category === "purchasing" ? "Purchasing" : "GA"}</td>
+              <td>{item.unit}</td>
+              <td className="stock-opname-number">{item.stock}</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="stock-opname-signatures">
+        <div>
+          <p>Dihitung oleh,</p>
+          <div></div>
+          <span>Nama & tanda tangan</span>
+        </div>
+        <div>
+          <p>Diperiksa oleh,</p>
+          <div></div>
+          <span>Nama & tanda tangan</span>
+        </div>
+        <div>
+          <p>Disetujui oleh,</p>
+          <div></div>
+          <span>Nama & tanda tangan</span>
+        </div>
+      </div>
+    </div>
+    </>
   );
 }
